@@ -114,7 +114,10 @@ T quantize_val_with_inv_scale(
   const double clamped_value = std::min(
       static_cast<double>(quant_max),
       std::max(static_cast<double>(quant_min), qvalue));
-  return static_cast<T>(clamped_value);
+  // Convert through int32_t: every supported output dtype has bounds within
+  // int32_t, and the direct double -> int64_t conversion of the Long
+  // instantiation crashes armclang 6.23/6.24 and LLVM 22.1 on Armv8.1-M.
+  return static_cast<T>(static_cast<int32_t>(clamped_value));
 }
 
 template <typename T, typename K>

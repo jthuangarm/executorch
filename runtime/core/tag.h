@@ -10,6 +10,7 @@
 
 #include <executorch/runtime/core/defines.h>
 #include <executorch/runtime/platform/compiler.h>
+#include <stddef.h>
 #include <cstdint>
 
 // X11 headers via volk define None, so we need to undef it

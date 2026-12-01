@@ -10,7 +10,7 @@
 #include <cinttypes>
 
 // Check for Helium/MVE support
-#if defined(__ARM_FEATURE_MVE) && (__ARM_FEATURE_MVE & 1)
+#if defined(__ARM_FEATURE_MVE) && (__ARM_FEATURE_MVE & 2)
 #include <arm_mve.h>
 #define HAS_HELIUM_SIMD 1
 #endif
