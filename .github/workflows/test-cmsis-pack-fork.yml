@@ -163,7 +163,7 @@ jobs:
             "https://raw.githubusercontent.com/Open-CMSIS-Pack/Open-CMSIS-Pack-Spec/4fb6d1b00e725b1ed18de223d30526e76ee9e15e/schema/PACK.xsd"
           export PATH="/tmp/packchk/bin:${PATH}"
           env -u GITHUB_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_TOKEN -u ACTIONS_ID_TOKEN_REQUEST_URL \
-            python3 backends/arm/cmsis_pack/test/validate_pack.py \
+            python3 backends/arm/cmsis_pack/test/validate_pack.py --require-packchk \
               "pack-output/PyTorch.ExecuTorch.${PACK_VERSION}.pack"
 
       - name: Upload pack artifact

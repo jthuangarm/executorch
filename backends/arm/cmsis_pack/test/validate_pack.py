@@ -36,7 +36,7 @@ _IDENTITY_MAX_LENGTH = 32
 _IDENTITY_ATTRIBUTES = ("Cclass", "Cgroup", "Csub", "Cvariant", "Cvendor")
 
 
-def validate(pack_file: str) -> None:  # noqa: C901
+def validate(pack_file: str, *, require_packchk: bool = False) -> None:  # noqa: C901
     with zipfile.ZipFile(pack_file, "r") as z:
         names = z.namelist()
         names_set = set(names)
@@ -190,20 +190,22 @@ def validate(pack_file: str) -> None:  # noqa: C901
         print(f"Portable operator components: {op_count}")
         print(f"Quantized operator components: {q_count}")
 
-    run_packchk(pack_file)
+    run_packchk(pack_file, required=require_packchk)
     print("Pack validation passed")
 
 
-def run_packchk(pack_file: str) -> None:
+def run_packchk(pack_file: str, *, required: bool = False) -> None:
     """Schema-check the PDSC with the CMSIS-Toolbox packchk, if available.
 
     packchk validates against PACK.xsd (via Xerces), which none of the build
-    tools do. Absence of the tool is reported but not fatal so the structural
-    checks above still gate environments without a toolbox install.
+    tools do. Missing packchk is fatal when required, while local validation
+    can still run the structural checks without a toolbox install.
 
     """
     packchk = shutil.which("packchk")
     if packchk is None:
+        if required:
+            sys.exit("packchk required but not found on PATH")
         print("packchk not found on PATH: schema check skipped")
         return
     with tempfile.TemporaryDirectory() as tmp:
@@ -230,8 +232,13 @@ def run_packchk(pack_file: str) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("pack_file", help="Path to the .pack archive to validate")
+    ap.add_argument(
+        "--require-packchk",
+        action="store_true",
+        help="Fail if packchk is not available on PATH",
+    )
     args = ap.parse_args()
-    validate(args.pack_file)
+    validate(args.pack_file, require_packchk=args.require_packchk)
 
 
 if __name__ == "__main__":
